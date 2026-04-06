@@ -1,0 +1,23 @@
+# .NET Core
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userfs
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# Rider / IntelliJ
+.idea/
+
+# Mac OS
+.DS_Store
+
+# Temporary files
+*.swp
+*~
