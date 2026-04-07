@@ -41,10 +41,13 @@ if (input == "1" || input == "2" || input == "3" || input == "5")
         if (inputLine == null) { Console.WriteLine("[Error] 入力が中断されました。"); return; }
         textFilePath = string.IsNullOrWhiteSpace(inputLine) ? "text_to_translate.txt" : inputLine;
 
-        Console.Write("用語集ファイルのパスを入力してください (デフォルト: glossary.txt): ");
-        inputLine = Console.ReadLine();
-        if (inputLine == null) { Console.WriteLine("[Error] 入力が中断されました。"); return; }
-        glossaryFilePath = string.IsNullOrWhiteSpace(inputLine) ? "glossary.txt" : inputLine;
+        if (input != "1")
+        {
+            Console.Write("用語集ファイルのパスを入力してください (デフォルト: glossary.txt): ");
+            inputLine = Console.ReadLine();
+            if (inputLine == null) { Console.WriteLine("[Error] 入力が中断されました。"); return; }
+            glossaryFilePath = string.IsNullOrWhiteSpace(inputLine) ? "glossary.txt" : inputLine;
+        }
     }
 }
 else if (input == "4")
@@ -82,8 +85,8 @@ if (input == "1")
         }
         cacheResourceName = inputLine;
     }
-    Console.WriteLine($"アプローチAを実行します... (Text: {textFilePath}, Glossary: {glossaryFilePath}, Cache: {cacheResourceName})");
-    await ApproachA.RunAsync(textFilePath, glossaryFilePath, cacheResourceName);
+    Console.WriteLine($"アプローチAを実行します... (Text: {textFilePath}, Cache: {cacheResourceName})");
+    await ApproachA.RunAsync(textFilePath, cacheResourceName);
 }
 else if (input == "2")
 {

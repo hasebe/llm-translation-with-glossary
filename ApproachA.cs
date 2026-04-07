@@ -5,7 +5,7 @@ using Google.GenAI.Types;
 
 public static class ApproachA
 {
-    public static async Task RunAsync(string textFilePath, string glossaryFilePath, string cacheResourceName)
+    public static async Task RunAsync(string textFilePath, string cacheResourceName)
     {
         Console.WriteLine("--- アプローチA: 明示的なコンテキストキャッシュ版 (ハイブリッド版) ---");
         
@@ -18,7 +18,7 @@ public static class ApproachA
         string textToTranslate = await System.IO.File.ReadAllTextAsync(textFilePath);
         Console.WriteLine($"元の文章: {textToTranslate}");
         
-        string prompt = $"以下のテキストを、キャッシュされた用語集に従って英語に翻訳してください。\n適用した用語の一覧や、翻訳以外の説明は絶対に出力しないでください。翻訳結果のテキストのみを返してください。\n\n【テキスト】\n{textToTranslate}";
+        string prompt = textToTranslate;
 
         Console.WriteLine("\n翻訳をリクエスト中...");
         

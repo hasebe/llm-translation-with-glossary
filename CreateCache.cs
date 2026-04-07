@@ -32,6 +32,19 @@ public static class CreateCache
                 model: Settings.DefaultModel,
                 config: new CreateCachedContentConfig
                 {
+                    SystemInstruction = new Content
+                    {
+                        Parts = new List<Part> { new Part { Text = """
+                        あなたはプロのゲーム翻訳者です。
+                        与えられた日本語のゲームテキストを、提供された用語集に従って英語に翻訳してください。
+
+                        【厳守事項】
+                        1. 用語集に指定されている単語は、たとえ一般的でない訳（例: 剣 ＝ Iron Stick）であっても、必ず指定された通りに翻訳してください。
+                        2. 出力する文章は、指定された用語を除き、すべて自然な英語で記述してください。入力が日本語であっても、出力に日本語をそのまま残してはいけません。100%英語で出力してください。
+
+                        適用した用語の一覧や、翻訳以外の説明は絶対に出力しないでください。翻訳結果のテキストのみを返してください。
+                        """ } }
+                    },
                     Contents = new List<Content>
                     {
                         new Content

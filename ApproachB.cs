@@ -30,7 +30,17 @@ public static class ApproachB
         string textToTranslate = await System.IO.File.ReadAllTextAsync(textFilePath);
         Console.WriteLine($"元の文章: {textToTranslate}");
         
-        string prompt = $"\n\n上記の用語集に従って、以下のテキストを英語に翻訳してください。\n適用した用語の一覧や、翻訳以外の説明は絶対に出力しないでください。翻訳結果のテキストのみを返してください。\n\n【テキスト】\n{textToTranslate}";
+        string systemInstruction = """
+        あなたはプロのゲーム翻訳者です。
+        与えられた日本語のゲームテキストを、提供された用語集に従って英語に翻訳してください。
+
+        【厳守事項】
+        1. 用語集に指定されている単語は、たとえ一般的でない訳（例: 剣 ＝ Iron Stick）であっても、必ず指定された通りに翻訳してください。
+        2. 出力する文章は、指定された用語を除き、すべて自然な英語で記述してください。入力が日本語であっても、出力に日本語をそのまま残してはいけません。100%英語で出力してください。
+
+        上記の用語集に従って翻訳してください。
+        適用した用語の一覧や、翻訳以外の説明は絶対に出力しないでください。翻訳結果のテキストのみを返してください。
+        """;
 
         Console.WriteLine("\n翻訳をリクエスト中 (暗黙的キャッシュを期待)...");
         
@@ -46,11 +56,17 @@ public static class ApproachB
                         Parts = new List<Part>
                         {
                             new Part { Text = glossaryContent },
-                            new Part { Text = prompt }
+                            new Part { Text = $"\n\n【テキスト】\n{textToTranslate}" }
                         }
                     }
                 },
-                config: new GenerateContentConfig()
+                config: new GenerateContentConfig
+                {
+                    SystemInstruction = new Content
+                    {
+                        Parts = new List<Part> { new Part { Text = systemInstruction } }
+                    }
+                }
             );
             
             Console.WriteLine("\n=== 翻訳結果 ===");

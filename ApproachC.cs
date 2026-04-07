@@ -36,13 +36,18 @@ public static class ApproachC
             glossaryPromptText += $"{kvp.Key} -> {kvp.Value}\n";
         }
         
-        string prompt = $"""
-        以下の抽出された用語集に従って、次のテキストを英語に翻訳してください。
-        抽出された用語集にある単語は、必ず指定された訳語を使用してください。
-        
-        また、翻訳結果に加えて、どの用語を適用したかを applied_terms に記録し、
-        翻訳に関して問題や注意点があれば flagged_issues に記載してください（なければ空文字）。
+        string systemInstruction = """
+        あなたはプロのゲーム翻訳者です。
+        与えられた日本語のゲームテキストを、提供された用語集に従って英語に翻訳してください。
 
+        【厳守事項】
+        1. 用語集に指定されている単語は、たとえ一般的でない訳（例: 剣 ＝ Iron Stick）であっても、必ず指定された通りに翻訳してください。
+        2. 出力する文章は、指定された用語を除き、すべて自然な英語で記述してください。入力が日本語であっても、出力に日本語をそのまま残してはいけません。100%英語で出力してください。
+
+        また、翻訳結果に加えて、どの用語を適用したかを applied_terms に記録し、翻訳に関して問題や注意点があれば flagged_issues に記載してください（なければ空文字）。
+        """;
+
+        string prompt = $"""
         【用語集】
         {glossaryPromptText}
 
@@ -53,6 +58,10 @@ public static class ApproachC
         // Structured Outputs のためのスキーマ定義
         var config = new GenerateContentConfig
         {
+            SystemInstruction = new Content
+            {
+                Parts = new List<Part> { new Part { Text = systemInstruction } }
+            },
             ResponseMimeType = "application/json",
             ResponseSchema = new Schema
             {

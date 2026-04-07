@@ -34,16 +34,18 @@ public static class ModelComparison
             glossaryPromptText += $"- {kvp.Key} -> {kvp.Value}\n";
         }
         
-        string prompt = $$"""
-        あなたはゲームの翻訳者です。
-        以下の【用語集】に指定されている単語は、たとえ一般的でない訳（例: 剣 ＝ Iron Stick）であっても、必ず指定された通りに翻訳してください。
-        
-        【出力形式】
-        JSON形式で出力してください。
-        {
-          "translated_text": "翻訳後の文章"
-        }
+        string systemInstruction = """
+        あなたはプロのゲーム翻訳者です。
+        与えられた日本語のゲームテキストを、提供された用語集に従って英語に翻訳してください。
 
+        【厳守事項】
+        1. 用語集に指定されている単語は、たとえ一般的でない訳（例: 剣 ＝ Iron Stick）であっても、必ず指定された通りに翻訳してください。
+        2. 出力する文章は、指定された用語を除き、すべて自然な英語で記述してください。入力が日本語であっても、出力に日本語をそのまま残してはいけません。100%英語で出力してください。
+
+        また、翻訳結果に加えて、どの用語を適用したかを applied_terms に記録し、翻訳に関して問題や注意点があれば flagged_issues に記載してください（なければ空文字）。
+        """;
+
+        string prompt = $$"""
         【用語集】
         {{glossaryPromptText}}
 
@@ -68,7 +70,30 @@ public static class ModelComparison
                 var response = await client.Models.GenerateContentAsync(
                     model: model, 
                     contents: prompt,
-                    config: new GenerateContentConfig { ResponseMimeType = "application/json" }
+                    config: new GenerateContentConfig
+                    {
+                        SystemInstruction = new Content
+                        {
+                            Parts = new List<Part> { new Part { Text = systemInstruction } }
+                        },
+                        ResponseMimeType = "application/json",
+                        ResponseSchema = new Schema
+                        {
+                            Type = Google.GenAI.Types.Type.Object,
+                            Properties = new Dictionary<string, Schema>
+                            {
+                                ["translated_text"] = new Schema { Type = Google.GenAI.Types.Type.String, Description = "翻訳後の文章" },
+                                ["applied_terms"] = new Schema
+                                {
+                                    Type = Google.GenAI.Types.Type.Array,
+                                    Items = new Schema { Type = Google.GenAI.Types.Type.String },
+                                    Description = "適用した用語集の用語一覧"
+                                },
+                                ["flagged_issues"] = new Schema { Type = Google.GenAI.Types.Type.String, Description = "翻訳上の問題点や注意点（なければ空文字）" }
+                            },
+                            Required = new List<string> { "translated_text", "applied_terms", "flagged_issues" }
+                        }
+                    }
                 );
                 
                 if (string.IsNullOrEmpty(response.Text))
